@@ -1,8 +1,8 @@
 {
-	"mode": "apps_script",
-	"google_ip": "216.239.38.120",
-	"front_domain": "www.google.com",
-	"script_id": "YOUR_APPS_SCRIPT_DEPLOYMENT_ID",
+	"mode": "vercel",
+	"vercel_ip": "76.76.19.93",
+	"front_domain": "www.vercel.com",
+	"vercel_deployment_url": "https://your-relay.vercel.app",
 	"auth_key": "CHANGE_ME_TO_A_STRONG_SECRET",
 	"listen_host": "127.0.0.1",
 	"socks5_enabled": true,

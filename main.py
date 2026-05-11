@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-DomainFront Tunnel — Bypass DPI censorship via GAS (Google Apps Script) and Cloudflare Workers.
+DomainFront Tunnel — Bypass DPI censorship via Vercel Serverless Functions.
 
-Run a local HTTP proxy that tunnels all traffic through a Google Apps
-Script relay fronted by www.google.com (TLS SNI shows www.google.com
-while the encrypted Host header points at script.google.com).
+Run a local HTTP proxy that tunnels all traffic through a Vercel
+serverless relay fronted by www.vercel.com (TLS SNI shows www.vercel.com
+while the encrypted Host header points at your Vercel deployment URL).
 """
 
 import argparse
@@ -169,8 +169,8 @@ def main():
     # Environment variable overrides
     if os.environ.get("DFT_AUTH_KEY"):
         config["auth_key"] = os.environ["DFT_AUTH_KEY"]
-    if os.environ.get("DFT_SCRIPT_ID"):
-        config["script_id"] = os.environ["DFT_SCRIPT_ID"]
+    if os.environ.get("DFT_VERCEL_DEPLOYMENT_URL"):
+        config["vercel_deployment_url"] = os.environ["DFT_VERCEL_DEPLOYMENT_URL"]
 
     # CLI argument overrides
     if args.port is not None:
@@ -209,12 +209,12 @@ def main():
         )
         sys.exit(1)
 
-    # Always Apps Script mode — force-set for backward-compat configs.
-    config["mode"] = "apps_script"
-    sid = config.get("script_ids") or config.get("script_id")
-    if not sid or (isinstance(sid, str) and sid == "YOUR_APPS_SCRIPT_DEPLOYMENT_ID"):
-        print("Missing 'script_id' in config.")
-        print("Deploy the Apps Script from Code.gs and paste the Deployment ID.")
+    # Always Vercel mode — force-set for backward-compat configs.
+    config["mode"] = "vercel"
+    vercel_url = config.get("vercel_deployment_url")
+    if not vercel_url or vercel_url == "https://your-relay.vercel.app":
+        print("Missing 'vercel_deployment_url' in config.")
+        print("Deploy your relay to Vercel and paste the deployment URL here.")
         sys.exit(1)
 
     # ── Google IP Scanner ──────────────────────────────────────────────────
@@ -230,17 +230,12 @@ def main():
     log = logging.getLogger("Main")
 
     print_banner(__version__)
-    log.info("DomainFront Tunnel starting (Apps Script relay)")
+    log.info("DomainFront Tunnel starting (Vercel relay)")
 
-    log.info("Apps Script relay : SNI=%s → script.google.com",
-             config.get("front_domain", "www.google.com"))
-    script_ids = config.get("script_ids") or config.get("script_id")
-    if isinstance(script_ids, list):
-        log.info("Script IDs        : %d scripts (sticky per-host)", len(script_ids))
-        for i, sid in enumerate(script_ids):
-            log.info("  [%d] %s", i + 1, sid)
-    else:
-        log.info("Script ID         : %s", script_ids)
+    log.info("Vercel relay      : SNI=%s → %s",
+             config.get("front_domain", "www.vercel.com"),
+             config.get("vercel_deployment_url"))
+    log.info("Vercel Deployment : %s", config.get("vercel_deployment_url"))
 
     # Ensure CA file exists before checking / installing it.
     # MITMCertManager generates ca/ca.crt on first instantiation.

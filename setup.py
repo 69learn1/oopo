@@ -99,28 +99,19 @@ def load_base_config() -> dict:
     }
 
 
-def configure_apps_script(cfg: dict) -> dict:
+def configure_vercel(cfg: dict) -> dict:
     print()
-    print(bold("Google Apps Script setup"))
-    print(dim("  1. Open https://script.google.com -> New project"))
-    print(dim("  2. Paste apps_script/Code.gs from this repo into the editor"))
-    print(dim("  3. Set AUTH_KEY in Code.gs to the password below"))
-    print(dim("  4. Deploy -> New deployment -> Web app"))
-    print(dim("     Execute as: Me   |   Who has access: Anyone"))
-    print(dim("  5. Copy the Deployment ID and paste it here"))
+    print(bold("Vercel Serverless Relay setup"))
+    print(dim("  1. Deploy the relay function to Vercel"))
+    print(dim("  2. Set AUTH_KEY in api/relay.js to the password below"))
+    print(dim("  3. Copy your Vercel deployment URL"))
     print()
 
-    ids_raw = prompt(
-        "Deployment ID(s) - comma-separated for load balancing",
-        default=None,
+    url = prompt(
+        "Vercel Deployment URL",
+        default="https://your-relay.vercel.app",
     )
-    ids = [x.strip() for x in ids_raw.split(",") if x.strip()]
-    if len(ids) == 1:
-        cfg["script_id"] = ids[0]
-        cfg.pop("script_ids", None)
-    else:
-        cfg["script_ids"] = ids
-        cfg.pop("script_id", None)
+    cfg["vercel_deployment_url"] = url
     return cfg
 
 
@@ -175,15 +166,15 @@ def main() -> int:
             return 0
 
     cfg = load_base_config()
-    cfg["mode"] = "apps_script"
+    cfg["mode"] = "vercel"
 
     suggested_key = random_auth_key()
     print()
     print(bold("Shared password (auth_key)"))
-    print(dim("  Must match AUTH_KEY inside apps_script/Code.gs."))
+    print(dim("  Must match AUTH_KEY inside api/relay.js."))
     cfg["auth_key"] = prompt("auth_key", default=suggested_key)
 
-    cfg = configure_apps_script(cfg)
+    cfg = configure_vercel(cfg)
     cfg = configure_network(cfg)
 
     write_config(cfg)
@@ -194,7 +185,7 @@ def main() -> int:
     print(bold("Next step:"))
     print(f"  python main.py")
     print()
-    print(yellow("Reminder: the AUTH_KEY inside apps_script/Code.gs must match the auth_key"))
+    print(yellow("Reminder: the AUTH_KEY inside api/relay.js must match the auth_key"))
     print(yellow("you just entered - otherwise the relay will return 'unauthorized'."))
     return 0
 
